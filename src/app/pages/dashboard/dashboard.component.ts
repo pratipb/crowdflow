@@ -49,6 +49,7 @@ export class DashboardComponent implements OnInit {
   };
 
   dateRange = signal({ from: this.todayStart(), to: this.todayEnd() });
+  today = new Date();
 
   rangeForm = this.fb.group({
     start: [new Date(this.todayStart())],
