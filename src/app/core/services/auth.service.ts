@@ -4,7 +4,7 @@ import { Observable, throwError } from 'rxjs';
 import { switchMap, tap } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 
-export interface LoginResponse { token: string; }   // TODO_TOKEN_FIELD: adjust if field differs
+export interface LoginResponse { token: string; }
 export interface Site { siteId: string; name?: string; }
 
 @Injectable({ providedIn: 'root' })
