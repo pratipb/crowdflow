@@ -48,8 +48,16 @@ export class DashboardComponent implements OnInit {
     const d = new Date(); d.setHours(23,59,59,999); return d.getTime();
   };
 
-  dateRange = signal({ from: this.todayStart(), to: this.todayEnd() });
-  today = new Date();
+  dateRange   = signal({ from: this.todayStart(), to: this.todayEnd() });
+  today       = new Date();
+  activeQuick = signal('Today');
+
+  quickFilters = [
+    { label: 'Today',       days: 0 },
+    { label: 'Last 2 Days', days: 2 },
+    { label: 'Last 7 Days', days: 7 },
+    { label: 'Last 30 Days', days: 30 },
+  ];
 
   rangeForm = this.fb.group({
     start: [new Date(this.todayStart())],
@@ -155,9 +163,19 @@ export class DashboardComponent implements OnInit {
     });
   }
 
+  applyQuickFilter(q: { label: string; days: number }): void {
+    this.activeQuick.set(q.label);
+    const end   = new Date(); end.setHours(23, 59, 59, 999);
+    const start = new Date(); start.setDate(start.getDate() - q.days); start.setHours(0, 0, 0, 0);
+    this.rangeForm.setValue({ start, end });
+    this.dateRange.set({ from: start.getTime(), to: end.getTime() });
+    this.loadAll();
+  }
+
   onPickerClosed(): void {
     const { start, end } = this.rangeForm.value;
     if (!start || !end) return;
+    this.activeQuick.set('');
     this.dateRange.set({
       from: new Date(start).setHours(0,0,0,0),
       to:   new Date(end).setHours(23,59,59,999),

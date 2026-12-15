@@ -1,14 +1,5 @@
 <app-layout>
   <span slot="title" class="text-heading">Dashboard</span>
-  <mat-form-field slot="actions" appearance="outline" class="date-range-field">
-    <mat-label>Date range</mat-label>
-    <mat-date-range-input [formGroup]="rangeForm" [rangePicker]="picker" [max]="today">
-      <input matStartDate formControlName="start" placeholder="Start" />
-      <input matEndDate formControlName="end" placeholder="End" />
-    </mat-date-range-input>
-    <mat-datepicker-toggle matIconSuffix [for]="picker" />
-    <mat-date-range-picker #picker (closed)="onPickerClosed()" />
-  </mat-form-field>
 
   <!-- Stat cards row -->
   <div class="stat-cards">
@@ -35,7 +26,29 @@
 
   <!-- Occupancy timeline chart -->
   <div class="chart-card">
-    <h3 class="text-label chart-title">Occupancy Over Time</h3>
+    <div class="filter-bar">
+      <h3 class="text-label chart-title">Occupancy Over Time</h3>
+      <div class="filter-controls">
+        <div class="quick-filters">
+          @for (q of quickFilters; track q.label) {
+            <button class="quick-btn"
+              [class.active]="activeQuick() === q.label"
+              (click)="applyQuickFilter(q)">
+              {{ q.label }}
+            </button>
+          }
+        </div>
+        <mat-form-field appearance="outline" class="date-range-field">
+          <mat-label>Custom range</mat-label>
+          <mat-date-range-input [formGroup]="rangeForm" [rangePicker]="picker" [max]="today">
+            <input matStartDate formControlName="start" placeholder="Start" />
+            <input matEndDate formControlName="end" placeholder="End" />
+          </mat-date-range-input>
+          <mat-datepicker-toggle matIconSuffix [for]="picker" />
+          <mat-date-range-picker #picker (closed)="onPickerClosed()" />
+        </mat-form-field>
+      </div>
+    </div>
     <div class="chart-wrapper">
       <canvas baseChart
         [data]="occupancyChartData()"
