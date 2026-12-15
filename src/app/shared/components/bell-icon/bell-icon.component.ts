@@ -1,0 +1,21 @@
+import { Component, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { MatIconModule } from '@angular/material/icon';
+import { AlertService } from '../../../core/services/alert.service';
+
+@Component({
+  selector: 'app-bell-icon',
+  standalone: true,
+  imports: [CommonModule, MatIconModule],
+  templateUrl: './bell-icon.component.html',
+  styleUrls: ['./bell-icon.component.scss'],
+})
+export class BellIconComponent {
+  alertService = inject(AlertService);
+  open         = signal(false);
+
+  toggle(): void {
+    this.open.update(v => !v);
+    if (this.open()) this.alertService.clearUnread();
+  }
+}

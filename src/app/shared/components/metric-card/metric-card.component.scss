@@ -1,0 +1,48 @@
+.metric-card {
+  background: var(--bg-surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: var(--lg);
+  border-left: 3px solid var(--accent, var(--accent-primary));
+  flex: 1;
+  min-width: 0;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--sm);
+}
+
+.card-title { color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; }
+
+.live-badge {
+  display: flex;
+  align-items: center;
+  gap: var(--xs);
+}
+
+.live-label { color: var(--text-secondary); font-weight: 500; }
+
+.metric-value {
+  color: var(--text-primary);
+  margin-bottom: var(--xs);
+}
+
+.card-label { color: var(--text-secondary); }
+
+.delta-badge {
+  display: inline-block;
+  margin-top: var(--sm);
+  padding: 2px var(--sm);
+  border-radius: var(--radius-badge);
+  font-size: 12px;
+  font-weight: 500;
+
+  &.positive { background: #DCFCE7; color: var(--status-safe); }
+  &.negative { background: #FEE2E2; color: var(--status-alert); }
+}
+
+.metric-skeleton { height: 44px; width: 60%; margin-bottom: var(--sm); }
+.label-skeleton  { height: 16px; width: 80%; }

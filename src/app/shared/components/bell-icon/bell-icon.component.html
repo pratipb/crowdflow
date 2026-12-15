@@ -1,0 +1,23 @@
+<div class="bell-wrapper">
+  <button class="bell-btn" (click)="toggle()" aria-label="Notifications">
+    <mat-icon>notifications</mat-icon>
+    @if (alertService.unreadCount() > 0) {
+      <span class="badge">{{ alertService.unreadCount() }}</span>
+    }
+  </button>
+
+  @if (open()) {
+    <div class="dropdown">
+      @if (alertService.history().length === 0) {
+        <p class="text-caption empty">No alerts</p>
+      } @else {
+        @for (alert of alertService.history(); track alert.timestamp) {
+          <div class="alert-row text-caption">
+            <span class="zone">{{ alert.zone }} — {{ alert.action }}</span>
+            <span class="severity" [attr.data-level]="alert.severity">{{ alert.severity }}</span>
+          </div>
+        }
+      }
+    </div>
+  }
+</div>

@@ -1,0 +1,14 @@
+<div class="toast">
+  <div class="toast-header">
+    <span class="live-dot alert-dot"></span>
+    <strong>ALERT</strong>
+    <span class="separator">•</span>
+    <span>{{ alert().zone }} — {{ alert().action }}</span>
+    <button class="dismiss-btn" (click)="dismiss.emit()" aria-label="Dismiss">✕</button>
+  </div>
+  <div class="toast-body text-caption">
+    <span>Severity: <strong>{{ alert().severity }}</strong></span>
+    <span class="separator">|</span>
+    <span>Site: {{ alert().site }}</span>
+  </div>
+</div>
