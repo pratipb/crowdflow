@@ -1,0 +1,43 @@
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, throwError } from 'rxjs';
+import { switchMap, tap } from 'rxjs/operators';
+
+export interface LoginResponse { token: string; }   // TODO_TOKEN_FIELD: adjust if field differs
+export interface Site { siteId: string; name?: string; }
+
+@Injectable({ providedIn: 'root' })
+export class AuthService {
+  private http = inject(HttpClient);
+  private readonly API = 'https://hiring-dev.internal.kloudspot.com';
+
+  login(email: string, password: string): Observable<void> {
+    return this.http
+      .post<LoginResponse>(`${this.API}/api/auth/login`, { email, password })
+      .pipe(
+        tap(res => sessionStorage.setItem('token', res.token)),
+        switchMap(() => this.http.get<Site[]>(`${this.API}/api/sites`)),
+        tap(sites => {
+          if (!sites.length) throw new Error('No sites available for this account');
+          sessionStorage.setItem('siteId', sites[0].siteId);
+        }),
+        switchMap(() => new Observable<void>(obs => { obs.next(); obs.complete(); })),
+      );
+  }
+
+  logout(): void {
+    sessionStorage.clear();
+  }
+
+  isAuthenticated(): boolean {
+    return !!(sessionStorage.getItem('token') && sessionStorage.getItem('siteId'));
+  }
+
+  getToken(): string | null {
+    return sessionStorage.getItem('token');
+  }
+
+  getSiteId(): string {
+    return sessionStorage.getItem('siteId') ?? '';
+  }
+}
