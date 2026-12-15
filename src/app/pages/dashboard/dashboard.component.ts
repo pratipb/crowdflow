@@ -6,6 +6,9 @@ import { MatNativeDateModule } from '@angular/material/core';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { BaseChartDirective } from 'ng2-charts';
 import { ChartData, ChartOptions } from 'chart.js';
 import { forkJoin } from 'rxjs';
@@ -21,7 +24,7 @@ import { AlertService } from '../../core/services/alert.service';
   imports: [
     CommonModule, ReactiveFormsModule, AppLayoutComponent, MetricCardComponent,
     MatDatepickerModule, MatNativeDateModule, MatFormFieldModule, MatInputModule,
-    MatButtonToggleModule, BaseChartDirective,
+    MatButtonToggleModule, MatIconModule, MatButtonModule, MatTooltipModule, BaseChartDirective,
   ],
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss'],

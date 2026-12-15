@@ -29,6 +29,9 @@
     <div class="filter-bar">
       <h3 class="text-label chart-title">Occupancy Over Time</h3>
       <div class="filter-controls">
+        <button mat-icon-button matTooltip="Refresh" (click)="loadAll()">
+          <mat-icon>refresh</mat-icon>
+        </button>
         <div class="quick-filters">
           @for (q of quickFilters; track q.label) {
             <button class="quick-btn"
