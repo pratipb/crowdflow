@@ -2,17 +2,18 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-export interface OccupancyResponse  { count: number; timeseries?: { time: number; count: number }[]; }
-export interface FootfallResponse   { total: number; delta?: number; }
-export interface AvgDwellResponse   { avgDwellMinutes: number; delta?: number; }
-export interface DemographicsHour   { hour: number; male: number; female: number; }
-export interface DemographicsResponse { hourly: DemographicsHour[]; }
+export interface OccupancyBucket { utc: number; local: string; avg: number; }
+export interface OccupancyResponse  { buckets: OccupancyBucket[]; }
+export interface FootfallResponse   { footfall: number; }
+export interface AvgDwellResponse   { avgDwellMinutes: number; }
+export interface DemographicsBucket { utc: number; local: string; male: number; female: number; }
+export interface DemographicsResponse { buckets: DemographicsBucket[]; }
 export interface EntryRecord {
   name: string;
   gender: 'male' | 'female';
-  entryTime: number;   // epoch ms
-  exitTime:  number;   // epoch ms
-  dwellMinutes: number; // TODO: confirm field name from API
+  entryTime: number;
+  exitTime:  number;
+  dwellMinutes: number;
 }
 export interface EntriesResponse    { data: EntryRecord[]; total: number; }
 
@@ -22,8 +23,8 @@ export class AnalyticsService {
   private readonly API = 'https://hiring-dev.internal.kloudspot.com';
   private get siteId() { return sessionStorage.getItem('siteId') ?? ''; }
 
-  private body(from: number, to: number) {
-    return { siteId: this.siteId, from, to };
+  private body(fromUtc: number, toUtc: number) {
+    return { siteId: this.siteId, fromUtc, toUtc };
   }
 
   getLiveOccupancy(from: number, to: number): Observable<OccupancyResponse> {
@@ -45,8 +46,8 @@ export class AnalyticsService {
   getEntries(from: number, to: number, page = 1): Observable<EntriesResponse> {
     const params = new HttpParams()
       .set('siteId',   this.siteId)
-      .set('from',     from)
-      .set('to',       to)
+      .set('fromUtc',  from)
+      .set('toUtc',    to)
       .set('pageSize', 20)
       .set('page',     page);
     return this.http.get<EntriesResponse>(`${this.API}/api/entry-exit`, { params });

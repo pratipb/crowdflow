@@ -25,14 +25,12 @@
       title="Today's Footfall"
       [value]="footfall() | number"
       label="total entries today"
-      [delta]="footfallDelta()"
       [loading]="loading()" />
 
     <app-metric-card
       title="Avg Dwell Time"
       [value]="avgDwell() + ' min'"
       label="average visit duration"
-      [delta]="dwellDelta()"
       [loading]="loading()" />
   </div>
 

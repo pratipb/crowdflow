@@ -10,7 +10,7 @@ import { ChartData, ChartOptions } from 'chart.js';
 import { forkJoin } from 'rxjs';
 import { AppLayoutComponent } from '../../layout/app-layout/app-layout.component';
 import { MetricCardComponent } from '../../shared/components/metric-card/metric-card.component';
-import { AnalyticsService, DemographicsHour } from '../../core/services/analytics.service';
+import { AnalyticsService, DemographicsBucket } from '../../core/services/analytics.service';
 import { SocketService } from '../../core/services/socket.service';
 import { AlertService } from '../../core/services/alert.service';
 
@@ -34,12 +34,10 @@ export class DashboardComponent implements OnInit {
   occupancy    = signal(0);
   footfall     = signal(0);
   avgDwell     = signal(0);
-  footfallDelta = signal<number | null>(null);
-  dwellDelta    = signal<number | null>(null);
   socketConnected = this.socket.connected$;
 
   demoTab       = signal<'trend' | 'split'>('trend');
-  rawDemoData   = signal<DemographicsHour[]>([]);
+  rawDemoData   = signal<DemographicsBucket[]>([]);
 
   private todayStart = () => {
     const d = new Date(); d.setHours(0,0,0,0); return d.getTime();
@@ -68,18 +66,18 @@ export class DashboardComponent implements OnInit {
   };
 
   demoLineData = computed<ChartData<'line'>>(() => ({
-    labels: this.rawDemoData().map(h => `${h.hour}:00`),
+    labels: this.rawDemoData().map(b => b.local.substring(11, 16)),
     datasets: [
-      { label: 'Male',   data: this.rawDemoData().map(h => h.male),
+      { label: 'Male',   data: this.rawDemoData().map(b => b.male),
         borderColor: '#2563EB', backgroundColor: 'transparent', tension: 0.3 },
-      { label: 'Female', data: this.rawDemoData().map(h => h.female),
+      { label: 'Female', data: this.rawDemoData().map(b => b.female),
         borderColor: '#DB2777', backgroundColor: 'transparent', tension: 0.3 },
     ],
   }));
 
   demoDonutData = computed<ChartData<'doughnut'>>(() => {
     const total = this.rawDemoData().reduce(
-      (acc, h) => ({ male: acc.male + h.male, female: acc.female + h.female }),
+      (acc, b) => ({ male: acc.male + b.male, female: acc.female + b.female }),
       { male: 0, female: 0 }
     );
     return {
@@ -105,18 +103,18 @@ export class DashboardComponent implements OnInit {
       demo:  this.analytics.getDemographics(from, to),
     }).subscribe({
       next: ({ occ, foot, dwell, demo }) => {
-        this.occupancy.set(occ.count);
-        this.footfall.set(foot.total);
-        this.footfallDelta.set(foot.delta ?? null);
-        this.avgDwell.set(dwell.avgDwellMinutes);
-        this.dwellDelta.set(dwell.delta ?? null);
-        this.rawDemoData.set(demo.hourly);
+        // Current occupancy: max avg across all buckets (peak)
+        const maxAvg = occ.buckets.reduce((m, b) => Math.max(m, b.avg), 0);
+        this.occupancy.set(Math.round(maxAvg));
+        this.footfall.set(foot.footfall);
+        this.avgDwell.set(Math.round(dwell.avgDwellMinutes));
+        this.rawDemoData.set(demo.buckets);
 
-        if (occ.timeseries?.length) {
+        if (occ.buckets.length) {
           this.occupancyChartData.set({
-            labels: occ.timeseries.map(p => new Date(p.time).toLocaleTimeString()),
+            labels: occ.buckets.map(b => b.local.substring(11, 16)),
             datasets: [{
-              data: occ.timeseries.map(p => p.count),
+              data: occ.buckets.map(b => b.avg),
               borderColor: '#2563EB',
               backgroundColor: 'rgba(37,99,235,0.08)',
               fill: true, tension: 0.3,
