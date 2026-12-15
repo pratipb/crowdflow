@@ -1,5 +1,6 @@
 import { Component, inject, OnInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule, FormBuilder } from '@angular/forms';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -18,7 +19,7 @@ import { AlertService } from '../../core/services/alert.service';
   selector: 'app-dashboard',
   standalone: true,
   imports: [
-    CommonModule, AppLayoutComponent, MetricCardComponent,
+    CommonModule, ReactiveFormsModule, AppLayoutComponent, MetricCardComponent,
     MatDatepickerModule, MatNativeDateModule, MatFormFieldModule, MatInputModule,
     MatButtonToggleModule, BaseChartDirective,
   ],
@@ -29,6 +30,7 @@ export class DashboardComponent implements OnInit {
   private analytics = inject(AnalyticsService);
   private socket    = inject(SocketService);
   private alertSvc  = inject(AlertService);
+  private fb        = inject(FormBuilder);
 
   loading      = signal(true);
   occupancy    = signal(0);
@@ -47,6 +49,11 @@ export class DashboardComponent implements OnInit {
   };
 
   dateRange = signal({ from: this.todayStart(), to: this.todayEnd() });
+
+  rangeForm = this.fb.group({
+    start: [new Date(this.todayStart())],
+    end:   [new Date(this.todayEnd())],
+  });
 
   occupancyChartData = signal<ChartData<'line'>>({ labels: [], datasets: [] });
   occupancyChartOptions: ChartOptions<'line'> = {
@@ -127,11 +134,12 @@ export class DashboardComponent implements OnInit {
     });
   }
 
-  onDateRangeChange(from: Date | null, to: Date | null): void {
-    if (!from || !to) return;
+  onPickerClosed(): void {
+    const { start, end } = this.rangeForm.value;
+    if (!start || !end) return;
     this.dateRange.set({
-      from: from.setHours(0,0,0,0),
-      to:   to.setHours(23,59,59,999),
+      from: new Date(start).setHours(0,0,0,0),
+      to:   new Date(end).setHours(23,59,59,999),
     });
     this.loadAll();
   }
