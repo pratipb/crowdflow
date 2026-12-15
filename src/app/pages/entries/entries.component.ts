@@ -1,11 +1,16 @@
 import { Component, inject, OnInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule, FormBuilder } from '@angular/forms';
 import { MatTableModule } from '@angular/material/table';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatSortModule, Sort } from '@angular/material/sort';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatNativeDateModule } from '@angular/material/core';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { AppLayoutComponent } from '../../layout/app-layout/app-layout.component';
 import { DwellTimePipe } from '../../shared/pipes/dwell-time.pipe';
 import { AnalyticsService, EntryRecord } from '../../core/services/analytics.service';
@@ -14,9 +19,10 @@ import { AnalyticsService, EntryRecord } from '../../core/services/analytics.ser
   selector: 'app-entries',
   standalone: true,
   imports: [
-    CommonModule, AppLayoutComponent,
+    CommonModule, ReactiveFormsModule, AppLayoutComponent,
     MatTableModule, MatPaginatorModule, MatSortModule,
     MatIconModule, MatButtonModule, MatTooltipModule,
+    MatDatepickerModule, MatNativeDateModule, MatFormFieldModule, MatInputModule,
     DwellTimePipe,
   ],
   templateUrl: './entries.component.html',
@@ -24,6 +30,7 @@ import { AnalyticsService, EntryRecord } from '../../core/services/analytics.ser
 })
 export class EntriesComponent implements OnInit {
   private analytics = inject(AnalyticsService);
+  private fb        = inject(FormBuilder);
 
   displayedColumns = ['personName', 'gender', 'zoneName', 'severity', 'entryLocal', 'exitLocal', 'dwellMinutes'];
   filterColumns    = this.displayedColumns.map((c: string) => c + '-filter');
@@ -33,7 +40,27 @@ export class EntriesComponent implements OnInit {
   page         = signal(1);
   loading      = signal(true);
 
-  // Filters
+  // Date range
+  private todayStart = () => { const d = new Date(); d.setHours(0,0,0,0); return d.getTime(); };
+  private todayEnd   = () => { const d = new Date(); d.setHours(23,59,59,999); return d.getTime(); };
+
+  today       = new Date();
+  activeQuick = signal('Today');
+  dateRange   = signal({ from: this.todayStart(), to: this.todayEnd() });
+
+  quickFilters = [
+    { label: 'Today',        days: 0 },
+    { label: 'Last 2 Days',  days: 2 },
+    { label: 'Last 7 Days',  days: 7 },
+    { label: 'Last 30 Days', days: 30 },
+  ];
+
+  rangeForm = this.fb.group({
+    start: [new Date(this.todayStart())],
+    end:   [new Date(this.todayEnd())],
+  });
+
+  // Column filters
   nameFilter      = signal('');
   genderFilter    = signal('');
   zoneFilter      = signal('');
@@ -73,14 +100,12 @@ export class EntriesComponent implements OnInit {
     return data;
   });
 
-  private from = () => { const d = new Date(); d.setHours(0,0,0,0); return d.getTime(); };
-  private to   = () => { const d = new Date(); d.setHours(23,59,59,999); return d.getTime(); };
-
   ngOnInit(): void { this.load(); }
 
   load(): void {
     this.loading.set(true);
-    this.analytics.getEntries(this.from(), this.to(), this.page()).subscribe({
+    const { from, to } = this.dateRange();
+    this.analytics.getEntries(from, to, this.page()).subscribe({
       next: res => {
         this.entries.set(res.records);
         this.totalRecords.set(res.totalRecords);
@@ -88,6 +113,28 @@ export class EntriesComponent implements OnInit {
       },
       error: () => this.loading.set(false),
     });
+  }
+
+  applyQuickFilter(q: { label: string; days: number }): void {
+    this.activeQuick.set(q.label);
+    const end   = new Date(); end.setHours(23, 59, 59, 999);
+    const start = new Date(); start.setDate(start.getDate() - q.days); start.setHours(0, 0, 0, 0);
+    this.rangeForm.setValue({ start, end });
+    this.dateRange.set({ from: start.getTime(), to: end.getTime() });
+    this.page.set(1);
+    this.load();
+  }
+
+  onPickerClosed(): void {
+    const { start, end } = this.rangeForm.value;
+    if (!start || !end) return;
+    this.activeQuick.set('');
+    this.dateRange.set({
+      from: new Date(start).setHours(0,0,0,0),
+      to:   new Date(end).setHours(23,59,59,999),
+    });
+    this.page.set(1);
+    this.load();
   }
 
   onPage(e: PageEvent): void {

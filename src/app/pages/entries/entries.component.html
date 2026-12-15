@@ -4,9 +4,27 @@
   <!-- Desktop table (>= 768px) -->
   <div class="table-card hidden-mobile">
     <div class="table-toolbar">
-      <button mat-icon-button matTooltip="Refresh" class="refresh-btn" (click)="load()">
-        <mat-icon>refresh</mat-icon>
-      </button>
+      <div class="filter-controls">
+        <button mat-icon-button matTooltip="Refresh" (click)="load()">
+          <mat-icon>refresh</mat-icon>
+        </button>
+        <div class="quick-filters">
+          @for (q of quickFilters; track q.label) {
+            <button class="quick-btn" [class.active]="activeQuick() === q.label" (click)="applyQuickFilter(q)">
+              {{ q.label }}
+            </button>
+          }
+        </div>
+        <mat-form-field appearance="outline" class="date-range-field">
+          <mat-label>Custom range</mat-label>
+          <mat-date-range-input [formGroup]="rangeForm" [rangePicker]="picker" [max]="today">
+            <input matStartDate formControlName="start" placeholder="Start" />
+            <input matEndDate formControlName="end" placeholder="End" />
+          </mat-date-range-input>
+          <mat-datepicker-toggle matIconSuffix [for]="picker" />
+          <mat-date-range-picker #picker (closed)="onPickerClosed()" />
+        </mat-form-field>
+      </div>
     </div>
     <div class="table-scroll">
       <table mat-table matSort [dataSource]="filteredEntries()" class="entries-table" (matSortChange)="onSort($event)">

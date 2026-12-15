@@ -12,6 +12,31 @@
   border-bottom: 1px solid var(--border);
 }
 
+.filter-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--md);
+  flex-wrap: wrap;
+}
+
+.quick-filters { display: flex; gap: var(--xs); }
+
+.quick-btn {
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-btn);
+  background: none;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-secondary);
+  transition: all 100ms ease;
+
+  &:hover { background: var(--bg-elevated); color: var(--text-primary); }
+  &.active { background: var(--accent-primary); border-color: var(--accent-primary); color: #fff; }
+}
+
+.date-range-field { width: 220px; }
+
 .table-scroll {
   max-height: calc(100vh - 160px); // 64px topbar + 48px page padding + 48px paginator
   overflow: auto;
