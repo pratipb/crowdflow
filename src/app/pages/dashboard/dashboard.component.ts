@@ -57,6 +57,26 @@ export class DashboardComponent implements OnInit {
   });
 
   occupancyChartData = signal<ChartData<'line'>>({ labels: [], datasets: [] });
+  demoChartOptions: ChartOptions<'line'> = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      tooltip: {
+        backgroundColor: '#fff', titleColor: '#0F172A', bodyColor: '#64748B',
+        borderColor: '#E2E8F0', borderWidth: 1,
+      },
+    },
+    scales: {
+      x: { ticks: { color: '#64748B' }, grid: { display: false } },
+      y: { ticks: { color: '#64748B' }, grid: { color: '#F1F5F9' } },
+    },
+  };
+
+  demoDonutOptions: ChartOptions<'doughnut'> = {
+    responsive: true,
+    maintainAspectRatio: false,
+  };
+
   occupancyChartOptions: ChartOptions<'line'> = {
     responsive: true,
     maintainAspectRatio: false,

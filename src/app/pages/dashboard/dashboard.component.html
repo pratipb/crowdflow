@@ -55,9 +55,9 @@
     </div>
     <div class="chart-wrapper">
       @if (demoTab() === 'trend') {
-        <canvas baseChart [data]="demoLineData()" type="line"></canvas>
+        <canvas baseChart [data]="demoLineData()" [options]="demoChartOptions" type="line"></canvas>
       } @else {
-        <canvas baseChart [data]="demoDonutData()" type="doughnut"></canvas>
+        <canvas baseChart [data]="demoDonutData()" [options]="demoDonutOptions" type="doughnut"></canvas>
       }
     </div>
   </div>
