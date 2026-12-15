@@ -41,7 +41,7 @@ export class LoginComponent {
     this.auth.login(email!, password!).subscribe({
       next:  () => this.router.navigate(['/dashboard']),
       error: (err) => {
-        this.error.set(err?.error?.message ?? 'Login failed. Please try again.');
+        this.error.set('Invalid email or password.');
         this.loading.set(false);
       },
     });
