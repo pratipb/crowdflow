@@ -24,6 +24,23 @@
         <p class="error-msg text-caption">{{ error() }}</p>
       }
 
+      @if (showCaptcha()) {
+        <div class="captcha-block">
+          <p class="text-caption captcha-label">
+            <mat-icon class="captcha-icon">security</mat-icon>
+            Verify you're human — what is {{ captchaQuestion() }}?
+          </p>
+          <mat-form-field appearance="outline" class="full-width captcha-field">
+            <mat-label>Answer</mat-label>
+            <input matInput type="number" [value]="captchaInput()"
+              (input)="captchaInput.set($any($event.target).value)" />
+          </mat-form-field>
+          @if (captchaError()) {
+            <p class="error-msg text-caption">Incorrect answer. Try the new question.</p>
+          }
+        </div>
+      }
+
       <button mat-flat-button color="primary" type="submit"
         class="full-width submit-btn"
         [disabled]="form.invalid || loading()">
