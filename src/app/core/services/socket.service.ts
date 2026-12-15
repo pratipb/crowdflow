@@ -42,8 +42,12 @@ export class SocketService implements OnDestroy {
     this.socket.on('connect',    () => this.connected$.next(true));
     this.socket.on('disconnect', () => this.connected$.next(false));
 
-    this.socket.on('live_occupancy', (data: LiveOccupancyPayload) => this.occupancy$.next(data));
-    this.socket.on('alert',          (data: AlertPayload)         => this.alerts$.next(data));
+    this.socket.on('live_occupancy', (data: LiveOccupancyPayload) => {
+      if (data.siteId === sessionStorage.getItem('siteId')) this.occupancy$.next(data);
+    });
+    this.socket.on('alert', (data: AlertPayload) => {
+      if (data.siteId === sessionStorage.getItem('siteId')) this.alerts$.next(data);
+    });
   }
 
   disconnect(): void {
