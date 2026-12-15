@@ -5,6 +5,13 @@
   overflow: hidden;
 }
 
+.table-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--xs) var(--sm);
+  border-bottom: 1px solid var(--border);
+}
+
 .table-scroll {
   max-height: calc(100vh - 160px); // 64px topbar + 48px page padding + 48px paginator
   overflow: auto;
