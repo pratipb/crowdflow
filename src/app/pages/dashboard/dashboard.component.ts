@@ -89,7 +89,7 @@ export class DashboardComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadAll();
-    this.socket.occupancy$.subscribe(payload => this.occupancy.set(payload.count));
+    this.socket.occupancy$.subscribe(payload => this.occupancy.set(payload.siteOccupancy));
     this.socket.alerts$.subscribe(alert => this.alertSvc.push(alert));
   }
 

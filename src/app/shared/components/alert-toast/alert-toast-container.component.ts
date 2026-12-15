@@ -9,7 +9,7 @@ import { AlertPayload } from '../../../core/services/socket.service';
   imports: [AlertToastComponent],
   template: `
     <div class="toast-stack">
-      @for (alert of toasts(); track alert.timestamp) {
+      @for (alert of toasts(); track alert.ts) {
         <app-alert-toast [alert]="alert" (dismiss)="remove(alert)" />
       }
     </div>
@@ -45,6 +45,6 @@ export class AlertToastContainerComponent implements OnInit {
   }
 
   remove(alert: AlertPayload): void {
-    this.toasts.update(t => t.filter(a => a.timestamp !== alert.timestamp));
+    this.toasts.update(t => t.filter(a => a.ts !== alert.ts));
   }
 }

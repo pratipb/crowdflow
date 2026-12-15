@@ -9,7 +9,7 @@ export class AlertService {
 
   toast$ = new Subject<AlertPayload>();
 
-  history  = computed(() => [...this._history()].sort((a, b) => b.timestamp - a.timestamp));
+  history  = computed(() => [...this._history()].sort((a, b) => b.ts - a.ts));
   unreadCount = computed(() => this._unread());
 
   push(alert: AlertPayload): void {

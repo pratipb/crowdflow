@@ -2,18 +2,26 @@ import { Injectable, OnDestroy } from '@angular/core';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { io, Socket } from 'socket.io-client';
 
-export interface LiveOccupancyPayload { count: number; }  // TODO_OCCUPANCY_PAYLOAD: adjust shape
-export interface AlertPayload {
-  zone: string;
-  action: string;
-  severity: 'LOW' | 'MEDIUM' | 'HIGH';
-  site: string;
-  timestamp: number;
-}  // TODO_ALERT_PAYLOAD: adjust shape
+export interface LiveOccupancyPayload {
+  ts: number;
+  siteId: string;
+  siteOccupancy: number;
+  zoneId: string;
+  zoneOccupancy: number;
+  genderCount: { male: number; female: number };
+}
 
-// TODO_SOCKET_EVENT: replace event name strings below once confirmed from staging
-const OCCUPANCY_EVENT = 'occupancy';
-const ALERT_EVENT     = 'alert';
+export interface AlertPayload {
+  ts: number;
+  eventId: string;
+  direction: string;
+  personName: string;
+  severity: 'low' | 'medium' | 'high';
+  zoneName: string;
+  zoneId: string;
+  siteName: string;
+  siteId: string;
+}
 
 @Injectable({ providedIn: 'root' })
 export class SocketService implements OnDestroy {
@@ -34,8 +42,8 @@ export class SocketService implements OnDestroy {
     this.socket.on('connect',    () => this.connected$.next(true));
     this.socket.on('disconnect', () => this.connected$.next(false));
 
-    this.socket.on(OCCUPANCY_EVENT, (data: LiveOccupancyPayload) => this.occupancy$.next(data));
-    this.socket.on(ALERT_EVENT,     (data: AlertPayload)         => this.alerts$.next(data));
+    this.socket.on('live_occupancy', (data: LiveOccupancyPayload) => this.occupancy$.next(data));
+    this.socket.on('alert',          (data: AlertPayload)         => this.alerts$.next(data));
   }
 
   disconnect(): void {

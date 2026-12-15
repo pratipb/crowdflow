@@ -3,12 +3,12 @@
     <span class="live-dot alert-dot"></span>
     <strong>ALERT</strong>
     <span class="separator">•</span>
-    <span>{{ alert().zone }} — {{ alert().action }}</span>
+    <span>{{ alert().zoneName }} — {{ alert().direction }}</span>
     <button class="dismiss-btn" (click)="dismiss.emit()" aria-label="Dismiss"><mat-icon>close</mat-icon></button>
   </div>
   <div class="toast-body text-caption">
     <span>Severity: <strong>{{ alert().severity }}</strong></span>
     <span class="separator">|</span>
-    <span>Site: {{ alert().site }}</span>
+    <span>Site: {{ alert().siteName }}</span>
   </div>
 </div>
