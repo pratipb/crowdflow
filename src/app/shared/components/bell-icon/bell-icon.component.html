@@ -13,8 +13,11 @@
       } @else {
         @for (alert of alertService.history(); track alert.ts) {
           <div class="alert-row text-caption">
-            <span class="zone">{{ alert.zoneName }} — {{ alert.direction }}</span>
-            <span class="severity" [attr.data-level]="alert.severity">{{ alert.severity }}</span>
+            <div class="alert-row-top">
+              <span class="zone">{{ alert.zoneName }} — {{ alert.direction }}</span>
+              <span class="severity" [attr.data-level]="alert.severity">{{ alert.severity }}</span>
+            </div>
+            <span class="alert-time">{{ alert.ts | date:'HH:mm:ss' }}</span>
           </div>
         }
       }
