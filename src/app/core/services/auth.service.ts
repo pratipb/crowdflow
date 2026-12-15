@@ -25,6 +25,13 @@ export class AuthService {
       );
   }
 
+  validateToken(): Observable<boolean> {
+    if (!this.isAuthenticated()) return throwError(() => new Error('No token'));
+    return this.http.get<Site[]>(`${this.API}/api/sites`).pipe(
+      switchMap(() => new Observable<boolean>(obs => { obs.next(true); obs.complete(); })),
+    );
+  }
+
   logout(): void {
     sessionStorage.clear();
   }
