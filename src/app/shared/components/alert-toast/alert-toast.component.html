@@ -4,7 +4,7 @@
     <strong>ALERT</strong>
     <span class="separator">•</span>
     <span>{{ alert().zone }} — {{ alert().action }}</span>
-    <button class="dismiss-btn" (click)="dismiss.emit()" aria-label="Dismiss">✕</button>
+    <button class="dismiss-btn" (click)="dismiss.emit()" aria-label="Dismiss"><mat-icon>close</mat-icon></button>
   </div>
   <div class="toast-body text-caption">
     <span>Severity: <strong>{{ alert().severity }}</strong></span>

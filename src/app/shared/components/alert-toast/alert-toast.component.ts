@@ -1,9 +1,11 @@
 import { Component, input, output, OnInit, OnDestroy } from '@angular/core';
+import { MatIconModule } from '@angular/material/icon';
 import { AlertPayload } from '../../../core/services/socket.service';
 
 @Component({
   selector: 'app-alert-toast',
   standalone: true,
+  imports: [MatIconModule],
   templateUrl: './alert-toast.component.html',
   styleUrls: ['./alert-toast.component.scss'],
 })

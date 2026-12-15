@@ -16,7 +16,7 @@
           autocomplete="current-password" />
         <button matSuffix mat-icon-button type="button" (click)="showPass.update(v => !v)"
           [attr.aria-label]="showPass() ? 'Hide password' : 'Show password'">
-          {{ showPass() ? '🙈' : '👁' }}
+          <mat-icon>{{ showPass() ? 'visibility_off' : 'visibility' }}</mat-icon>
         </button>
       </mat-form-field>
 
