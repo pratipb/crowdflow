@@ -11,11 +11,15 @@
 }
 
 .sidebar-header {
-  padding: var(--lg) var(--md);
+  display: flex;
+  align-items: center;
+  padding: var(--md);
   border-bottom: 1px solid var(--border);
+  height: 56px;
+  box-sizing: border-box;
 }
 
-.brand { color: var(--text-primary); }
+.sidebar-logo { width: 160px; display: block; }
 
 .sidebar-nav {
   flex: 1;
@@ -65,6 +69,8 @@
   padding: var(--md) var(--lg);
   background: var(--bg-surface);
   border-bottom: 1px solid var(--border);
+  height: 56px;
+  box-sizing: border-box;
 }
 
 .topbar-right {

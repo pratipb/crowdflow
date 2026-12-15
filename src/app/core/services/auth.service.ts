@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
 import { switchMap, tap } from 'rxjs/operators';
+import { environment } from '../../../environments/environment';
 
 export interface LoginResponse { token: string; }   // TODO_TOKEN_FIELD: adjust if field differs
 export interface Site { siteId: string; name?: string; }
@@ -9,7 +10,7 @@ export interface Site { siteId: string; name?: string; }
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private http = inject(HttpClient);
-  private readonly API = 'https://hiring-dev.internal.kloudspot.com';
+  private readonly API = environment.apiUrl;
 
   login(email: string, password: string): Observable<void> {
     return this.http

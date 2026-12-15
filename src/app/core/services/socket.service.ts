@@ -1,6 +1,7 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { io, Socket } from 'socket.io-client';
+import { environment } from '../../../environments/environment';
 
 export interface LiveOccupancyPayload {
   ts: number;
@@ -34,7 +35,7 @@ export class SocketService implements OnDestroy {
   constructor() {
     const token = sessionStorage.getItem('token');
     if (!token) return;
-    this.socket = io('https://hiring-dev.internal.kloudspot.com', {
+    this.socket = io(environment.apiUrl, {
       auth: { token },
       reconnection: true,
     });

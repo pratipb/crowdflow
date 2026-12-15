@@ -51,7 +51,7 @@
 .entry-row {
   height: 48px;
   &:hover { background: var(--bg-elevated); }
-  &:nth-child(even) { background: #FAFAFA; }
+  &:nth-child(even) { background: #F5F5F5; }
   &:nth-child(even):hover { background: var(--bg-elevated); }
 }
 

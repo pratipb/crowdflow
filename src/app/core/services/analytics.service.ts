@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
 
 export interface OccupancyBucket { utc: number; local: string; avg: number; }
 export interface OccupancyResponse  { buckets: OccupancyBucket[]; }
@@ -32,7 +33,7 @@ export interface EntriesResponse {
 @Injectable({ providedIn: 'root' })
 export class AnalyticsService {
   private http   = inject(HttpClient);
-  private readonly API = 'https://hiring-dev.internal.kloudspot.com';
+  private readonly API = environment.apiUrl;
   private get siteId() { return sessionStorage.getItem('siteId') ?? ''; }
 
   private body(fromUtc: number, toUtc: number) {
