@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, HostListener, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { AlertService } from '../../../core/services/alert.service';
@@ -13,9 +13,17 @@ import { AlertService } from '../../../core/services/alert.service';
 export class BellIconComponent {
   alertService = inject(AlertService);
   open         = signal(false);
+  private el   = inject(ElementRef);
 
   toggle(): void {
     this.open.update(v => !v);
     if (this.open()) this.alertService.clearUnread();
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    if (this.open() && !this.el.nativeElement.contains(event.target)) {
+      this.open.set(false);
+    }
   }
 }
