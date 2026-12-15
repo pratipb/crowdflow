@@ -1,10 +1,5 @@
 import { Component, inject, OnInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder } from '@angular/forms';
-import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatNativeDateModule } from '@angular/material/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
@@ -14,6 +9,7 @@ import { ChartData, ChartOptions } from 'chart.js';
 import { forkJoin } from 'rxjs';
 import { AppLayoutComponent } from '../../layout/app-layout/app-layout.component';
 import { MetricCardComponent } from '../../shared/components/metric-card/metric-card.component';
+import { DateFilterBarComponent, DateRange } from '../../shared/components/date-filter-bar/date-filter-bar.component';
 import { AnalyticsService, DemographicsBucket } from '../../core/services/analytics.service';
 import { SocketService } from '../../core/services/socket.service';
 import { AlertService } from '../../core/services/alert.service';
@@ -22,8 +18,7 @@ import { AlertService } from '../../core/services/alert.service';
   selector: 'app-dashboard',
   standalone: true,
   imports: [
-    CommonModule, ReactiveFormsModule, AppLayoutComponent, MetricCardComponent,
-    MatDatepickerModule, MatNativeDateModule, MatFormFieldModule, MatInputModule,
+    CommonModule, AppLayoutComponent, MetricCardComponent, DateFilterBarComponent,
     MatButtonToggleModule, MatIconModule, MatButtonModule, MatTooltipModule, BaseChartDirective,
   ],
   templateUrl: './dashboard.component.html',
@@ -33,7 +28,6 @@ export class DashboardComponent implements OnInit {
   private analytics = inject(AnalyticsService);
   private socket    = inject(SocketService);
   private alertSvc  = inject(AlertService);
-  private fb        = inject(FormBuilder);
 
   loading      = signal(true);
   occupancy    = signal(0);
@@ -41,33 +35,16 @@ export class DashboardComponent implements OnInit {
   avgDwell     = signal(0);
   socketConnected = this.socket.connected$;
 
-  demoTab       = signal<'trend' | 'split'>('trend');
-  rawDemoData   = signal<DemographicsBucket[]>([]);
+  demoTab     = signal<'trend' | 'split'>('trend');
+  rawDemoData = signal<DemographicsBucket[]>([]);
 
-  private todayStart = () => {
-    const d = new Date(); d.setHours(0,0,0,0); return d.getTime();
-  };
-  private todayEnd = () => {
-    const d = new Date(); d.setHours(23,59,59,999); return d.getTime();
-  };
+  private todayStart = () => { const d = new Date(); d.setHours(0,0,0,0); return d.getTime(); };
+  private todayEnd   = () => { const d = new Date(); d.setHours(23,59,59,999); return d.getTime(); };
 
-  dateRange   = signal({ from: this.todayStart(), to: this.todayEnd() });
-  today       = new Date();
-  activeQuick = signal('Today');
-
-  quickFilters = [
-    { label: 'Today',       days: 0 },
-    { label: 'Last 2 Days', days: 2 },
-    { label: 'Last 7 Days', days: 7 },
-    { label: 'Last 30 Days', days: 30 },
-  ];
-
-  rangeForm = this.fb.group({
-    start: [new Date(this.todayStart())],
-    end:   [new Date(this.todayEnd())],
-  });
+  dateRange = signal({ from: this.todayStart(), to: this.todayEnd() });
 
   occupancyChartData = signal<ChartData<'line'>>({ labels: [], datasets: [] });
+
   demoChartOptions: ChartOptions<'line'> = {
     responsive: true,
     maintainAspectRatio: false,
@@ -132,6 +109,11 @@ export class DashboardComponent implements OnInit {
     this.socket.alerts$.subscribe(alert => this.alertSvc.push(alert));
   }
 
+  onRangeChange(range: DateRange): void {
+    this.dateRange.set(range);
+    this.loadAll();
+  }
+
   loadAll(): void {
     const { from, to } = this.dateRange();
     this.loading.set(true);
@@ -142,7 +124,6 @@ export class DashboardComponent implements OnInit {
       demo:  this.analytics.getDemographics(from, to),
     }).subscribe({
       next: ({ occ, foot, dwell, demo }) => {
-        // Current occupancy: max avg across all buckets (peak)
         const maxAvg = occ.buckets.reduce((m, b) => Math.max(m, b.avg), 0);
         this.occupancy.set(Math.round(maxAvg));
         this.footfall.set(foot.footfall);
@@ -164,25 +145,5 @@ export class DashboardComponent implements OnInit {
       },
       error: () => this.loading.set(false),
     });
-  }
-
-  applyQuickFilter(q: { label: string; days: number }): void {
-    this.activeQuick.set(q.label);
-    const end   = new Date(); end.setHours(23, 59, 59, 999);
-    const start = new Date(); start.setDate(start.getDate() - q.days); start.setHours(0, 0, 0, 0);
-    this.rangeForm.setValue({ start, end });
-    this.dateRange.set({ from: start.getTime(), to: end.getTime() });
-    this.loadAll();
-  }
-
-  onPickerClosed(): void {
-    const { start, end } = this.rangeForm.value;
-    if (!start || !end) return;
-    this.activeQuick.set('');
-    this.dateRange.set({
-      from: new Date(start).setHours(0,0,0,0),
-      to:   new Date(end).setHours(23,59,59,999),
-    });
-    this.loadAll();
   }
 }
