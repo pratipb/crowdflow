@@ -1,0 +1,31 @@
+.login-bg {
+  min-height: 100vh;
+  background: var(--bg-base);
+  background-image: radial-gradient(ellipse at 50% 40%, var(--accent-light) 0%, transparent 70%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--md);
+}
+
+.login-card {
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
+  border-radius: var(--radius-card);
+  padding: var(--2xl);
+  width: 400px;
+  max-width: 100%;
+}
+
+.subtitle { color: var(--text-secondary); margin: var(--xs) 0 var(--lg); }
+
+.full-width { width: 100%; margin-bottom: var(--sm); }
+
+.error-msg { color: var(--status-alert); margin-bottom: var(--sm); }
+
+.submit-btn {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

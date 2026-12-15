@@ -1,0 +1,38 @@
+<div class="login-bg">
+  <div class="login-card">
+    <h1 class="text-heading">Crowd Management System</h1>
+    <p class="text-body subtitle">Welcome back</p>
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Email</mat-label>
+        <input matInput formControlName="email" type="email" autocomplete="email" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Password</mat-label>
+        <input matInput formControlName="password"
+          [type]="showPass() ? 'text' : 'password'"
+          autocomplete="current-password" />
+        <button matSuffix mat-icon-button type="button" (click)="showPass.update(v => !v)"
+          [attr.aria-label]="showPass() ? 'Hide password' : 'Show password'">
+          {{ showPass() ? '🙈' : '👁' }}
+        </button>
+      </mat-form-field>
+
+      @if (error()) {
+        <p class="error-msg text-caption">{{ error() }}</p>
+      }
+
+      <button mat-flat-button color="primary" type="submit"
+        class="full-width submit-btn"
+        [disabled]="form.invalid || loading()">
+        @if (loading()) {
+          <mat-spinner diameter="20" />
+        } @else {
+          Sign In
+        }
+      </button>
+    </form>
+  </div>
+</div>

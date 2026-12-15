@@ -13,7 +13,7 @@
     <div class="skeleton metric-skeleton"></div>
     <div class="skeleton label-skeleton"></div>
   } @else {
-    <div class="text-metric metric-value">{{ value() }}</div>
+    <div class="text-metric metric-value">{{ value() ?? '—' }}</div>
     <div class="text-caption card-label">{{ label() }}</div>
     @if (delta() !== null) {
       <span class="delta-badge" [class.positive]="delta()! >= 0" [class.negative]="delta()! < 0">

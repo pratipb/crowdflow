@@ -1,0 +1,69 @@
+<app-layout>
+  <span slot="title" class="text-heading">Dashboard</span>
+  <mat-form-field slot="actions" appearance="outline" class="date-range-field">
+    <mat-label>Date range</mat-label>
+    <mat-date-range-input [rangePicker]="picker">
+      <input matStartDate placeholder="Start" #start />
+      <input matEndDate placeholder="End" #end
+        (dateChange)="onDateRangeChange($any(start.value), $any(end.value))" />
+    </mat-date-range-input>
+    <mat-datepicker-toggle matIconSuffix [for]="picker" />
+    <mat-date-range-picker #picker />
+  </mat-form-field>
+
+  <!-- Stat cards row -->
+  <div class="stat-cards">
+    <app-metric-card
+      title="Live Occupancy"
+      [value]="occupancy() | number"
+      label="people currently inside"
+      [status]="occupancy() > 1500 ? 'alert' : occupancy() > 1000 ? 'warn' : 'safe'"
+      [showLive]="true"
+      [loading]="loading()" />
+
+    <app-metric-card
+      title="Today's Footfall"
+      [value]="footfall() | number"
+      label="total entries today"
+      [delta]="footfallDelta()"
+      [loading]="loading()" />
+
+    <app-metric-card
+      title="Avg Dwell Time"
+      [value]="avgDwell() + ' min'"
+      label="average visit duration"
+      [delta]="dwellDelta()"
+      [loading]="loading()" />
+  </div>
+
+  <!-- Occupancy timeline chart -->
+  <div class="chart-card">
+    <h3 class="text-label chart-title">Occupancy Over Time</h3>
+    <div class="chart-wrapper">
+      <canvas baseChart
+        [data]="occupancyChartData()"
+        [options]="occupancyChartOptions"
+        type="line"></canvas>
+    </div>
+  </div>
+
+  <!-- Demographics charts -->
+  <div class="demo-row">
+    <div class="chart-card demo-trend">
+      <div class="chart-header">
+        <h3 class="text-label chart-title">Demographics</h3>
+        <mat-button-toggle-group [value]="demoTab()" (change)="demoTab.set($event.value)">
+          <mat-button-toggle value="trend">Trend</mat-button-toggle>
+          <mat-button-toggle value="split">Split</mat-button-toggle>
+        </mat-button-toggle-group>
+      </div>
+      <div class="chart-wrapper">
+        @if (demoTab() === 'trend') {
+          <canvas baseChart [data]="demoLineData()" type="line"></canvas>
+        } @else {
+          <canvas baseChart [data]="demoDonutData()" type="doughnut"></canvas>
+        }
+      </div>
+    </div>
+  </div>
+</app-layout>

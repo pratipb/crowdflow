@@ -1,0 +1,43 @@
+.stat-cards {
+  display: flex;
+  gap: var(--lg);
+  margin-bottom: var(--lg);
+
+  @media (max-width: 767px) {
+    flex-direction: column;
+  }
+}
+
+.chart-card {
+  background: var(--bg-surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: var(--lg);
+  margin-bottom: var(--lg);
+}
+
+.chart-title {
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: var(--md);
+}
+
+.chart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--md);
+}
+
+.chart-wrapper { height: 280px; position: relative; }
+
+.demo-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--lg);
+
+  @media (max-width: 1279px) { grid-template-columns: 1fr; }
+}
+
+.date-range-field { width: 240px; }

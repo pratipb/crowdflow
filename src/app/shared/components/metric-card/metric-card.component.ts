@@ -12,7 +12,7 @@ export type StatusColor = 'safe' | 'warn' | 'alert' | 'default';
 })
 export class MetricCardComponent {
   title    = input.required<string>();
-  value    = input<string | number>('—');
+  value    = input<string | number | null>('—');
   label    = input<string>('');
   delta    = input<number | null>(null);
   status   = input<StatusColor>('default');
