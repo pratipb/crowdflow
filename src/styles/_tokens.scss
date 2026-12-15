@@ -1,0 +1,52 @@
+// Design tokens — Crowd Management System
+// See spec §2 Color System, §3 Typography, §4 Spacing, §5 Elevation, §6 Border Radius
+
+:root {
+  // Base palette
+  --bg-base:     #F8FAFC;
+  --bg-surface:  #FFFFFF;
+  --bg-elevated: #F1F5F9;
+  --border:      #E2E8F0;
+
+  // Brand / accent
+  --accent-primary: #2563EB;
+  --accent-light:   #EFF6FF;
+
+  // Semantic
+  --status-safe:  #16A34A;
+  --status-warn:  #D97706;
+  --status-alert: #DC2626;
+  --gender-male:   #2563EB;
+  --gender-female: #DB2777;
+
+  // Text
+  --text-primary:   #0F172A;
+  --text-secondary: #64748B;
+  --text-muted:     #94A3B8;
+
+  // Spacing (base unit 4px)
+  --xs:  4px;
+  --sm:  8px;
+  --md:  16px;
+  --lg:  24px;
+  --xl:  32px;
+  --2xl: 48px;
+
+  // Elevation / shadows
+  --shadow-card:  0 1px 3px rgba(0,0,0,0.08), 0 0 0 1px #E2E8F0;
+  --shadow-focus: 0 0 0 2px #2563EB40;
+  --shadow-alert: 0 0 12px rgba(220,38,38,0.15);
+
+  // Border radius
+  --radius-card:   12px;
+  --radius-btn:    8px;
+  --radius-input:  8px;
+  --radius-badge:  999px;
+}
+
+// Typography tokens (use as CSS classes)
+.text-metric  { font-size: 36px; font-weight: 700; }
+.text-label   { font-size: 13px; font-weight: 500; }
+.text-heading { font-size: 20px; font-weight: 600; }
+.text-body    { font-size: 14px; font-weight: 400; }
+.text-caption { font-size: 12px; font-weight: 400; }
