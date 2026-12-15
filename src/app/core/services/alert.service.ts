@@ -21,4 +21,9 @@ export class AlertService {
   clearUnread(): void {
     this._unread.set(0);
   }
+
+  clearAll(): void {
+    this._history.set([]);
+    this._unread.set(0);
+  }
 }
