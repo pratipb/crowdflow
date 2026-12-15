@@ -1,0 +1,50 @@
+<mat-sidenav-container class="layout-container">
+  <mat-sidenav #sidenav
+    [mode]="sidenavMode"
+    [opened]="sidenavOpened"
+    class="sidebar">
+
+    <div class="sidebar-header">
+      <span class="text-heading brand">Crowd Mgmt</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a routerLink="/dashboard" routerLinkActive="active" (click)="isMobile && sidenav.close()">
+        <mat-icon>dashboard</mat-icon>
+        <span>Dashboard</span>
+      </a>
+      <a routerLink="/entries" routerLinkActive="active" (click)="isMobile && sidenav.close()">
+        <mat-icon>list</mat-icon>
+        <span>Crowd Entries</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <span class="text-caption user-email">test&#64;test.com</span>
+      <button mat-icon-button (click)="logout()" aria-label="Logout">
+        <mat-icon>logout</mat-icon>
+      </button>
+    </div>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="main-content">
+    <header class="topbar">
+      @if (isMobile) {
+        <button mat-icon-button (click)="sidenav.open()" aria-label="Open menu">
+          <mat-icon>menu</mat-icon>
+        </button>
+      }
+      <ng-content select="[slot=title]"></ng-content>
+      <div class="topbar-right">
+        <ng-content select="[slot=actions]"></ng-content>
+        <app-bell-icon />
+      </div>
+    </header>
+
+    <div class="page-content">
+      <ng-content></ng-content>
+    </div>
+
+    <app-alert-toast-container />
+  </mat-sidenav-content>
+</mat-sidenav-container>
