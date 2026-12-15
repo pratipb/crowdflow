@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatTableModule } from '@angular/material/table';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
@@ -21,10 +21,35 @@ export class EntriesComponent implements OnInit {
   private analytics = inject(AnalyticsService);
 
   displayedColumns = ['personName', 'gender', 'zoneName', 'severity', 'entryLocal', 'exitLocal', 'dwellMinutes'];
+  filterColumns    = this.displayedColumns.map((c: string) => c + '-filter');
+
   entries      = signal<EntryRecord[]>([]);
   totalRecords = signal(0);
   page         = signal(1);
   loading      = signal(true);
+
+  // Column filters
+  nameFilter     = signal('');
+  genderFilter   = signal('');
+  zoneFilter     = signal('');
+  severityFilter = signal('');
+  entryTimeFilter = signal('');
+
+  filteredEntries = computed(() => {
+    const name     = this.nameFilter().toLowerCase();
+    const gender   = this.genderFilter();
+    const zone     = this.zoneFilter().toLowerCase();
+    const severity = this.severityFilter();
+    const entry    = this.entryTimeFilter().toLowerCase();
+
+    return this.entries().filter(r =>
+      (!name     || r.personName.toLowerCase().includes(name)) &&
+      (!gender   || r.gender === gender) &&
+      (!zone     || r.zoneName.toLowerCase().includes(zone)) &&
+      (!severity || r.severity === severity) &&
+      (!entry    || (r.entryLocal ?? '').toLowerCase().includes(entry))
+    );
+  });
 
   private from = () => { const d = new Date(); d.setHours(0,0,0,0); return d.getTime(); };
   private to   = () => { const d = new Date(); d.setHours(23,59,59,999); return d.getTime(); };

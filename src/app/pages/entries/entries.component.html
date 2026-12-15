@@ -3,58 +3,115 @@
 
   <!-- Desktop table (>= 768px) -->
   <div class="table-card hidden-mobile">
-    <table mat-table [dataSource]="entries()" class="entries-table">
+    <div class="table-scroll">
+      <table mat-table [dataSource]="filteredEntries()" class="entries-table">
 
-      <ng-container matColumnDef="personName">
-        <th mat-header-cell *matHeaderCellDef>Name</th>
-        <td mat-cell *matCellDef="let row">{{ row.personName }}</td>
-      </ng-container>
+        <!-- Data columns -->
+        <ng-container matColumnDef="personName">
+          <th mat-header-cell *matHeaderCellDef>Name</th>
+          <td mat-cell *matCellDef="let row">{{ row.personName }}</td>
+        </ng-container>
 
-      <ng-container matColumnDef="gender">
-        <th mat-header-cell *matHeaderCellDef>Gender</th>
-        <td mat-cell *matCellDef="let row">
-          <span class="gender-chip" [class.male]="row.gender === 'male'" [class.female]="row.gender === 'female'">
-            {{ row.gender | titlecase }}
-          </span>
-        </td>
-      </ng-container>
+        <ng-container matColumnDef="gender">
+          <th mat-header-cell *matHeaderCellDef>Gender</th>
+          <td mat-cell *matCellDef="let row">
+            <span class="gender-chip" [class.male]="row.gender === 'male'" [class.female]="row.gender === 'female'">
+              {{ row.gender | titlecase }}
+            </span>
+          </td>
+        </ng-container>
 
-      <ng-container matColumnDef="zoneName">
-        <th mat-header-cell *matHeaderCellDef>Zone</th>
-        <td mat-cell *matCellDef="let row">{{ row.zoneName }}</td>
-      </ng-container>
+        <ng-container matColumnDef="zoneName">
+          <th mat-header-cell *matHeaderCellDef>Zone</th>
+          <td mat-cell *matCellDef="let row">{{ row.zoneName }}</td>
+        </ng-container>
 
-      <ng-container matColumnDef="severity">
-        <th mat-header-cell *matHeaderCellDef>Severity</th>
-        <td mat-cell *matCellDef="let row">
-          <span class="severity-chip" [attr.data-level]="row.severity">{{ row.severity | titlecase }}</span>
-        </td>
-      </ng-container>
+        <ng-container matColumnDef="severity">
+          <th mat-header-cell *matHeaderCellDef>Severity</th>
+          <td mat-cell *matCellDef="let row">
+            <span class="severity-chip" [attr.data-level]="row.severity">{{ row.severity | titlecase }}</span>
+          </td>
+        </ng-container>
 
-      <ng-container matColumnDef="entryLocal">
-        <th mat-header-cell *matHeaderCellDef>Entry Time</th>
-        <td mat-cell *matCellDef="let row">{{ timeOnly(row.entryLocal) }}</td>
-      </ng-container>
+        <ng-container matColumnDef="entryLocal">
+          <th mat-header-cell *matHeaderCellDef>Entry Time</th>
+          <td mat-cell *matCellDef="let row">{{ timeOnly(row.entryLocal) }}</td>
+        </ng-container>
 
-      <ng-container matColumnDef="exitLocal">
-        <th mat-header-cell *matHeaderCellDef>Exit Time</th>
-        <td mat-cell *matCellDef="let row">{{ timeOnly(row.exitLocal) }}</td>
-      </ng-container>
+        <ng-container matColumnDef="exitLocal">
+          <th mat-header-cell *matHeaderCellDef>Exit Time</th>
+          <td mat-cell *matCellDef="let row">{{ timeOnly(row.exitLocal) }}</td>
+        </ng-container>
 
-      <ng-container matColumnDef="dwellMinutes">
-        <th mat-header-cell *matHeaderCellDef>Dwell Time</th>
-        <td mat-cell *matCellDef="let row">{{ row.dwellMinutes | dwellTime }}</td>
-      </ng-container>
+        <ng-container matColumnDef="dwellMinutes">
+          <th mat-header-cell *matHeaderCellDef>Dwell Time</th>
+          <td mat-cell *matCellDef="let row">{{ row.dwellMinutes | dwellTime }}</td>
+        </ng-container>
 
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="entry-row"></tr>
+        <!-- Filter columns -->
+        <ng-container matColumnDef="personName-filter">
+          <th mat-header-cell *matHeaderCellDef>
+            <input class="col-filter" placeholder="Search name…"
+              [value]="nameFilter()" (input)="nameFilter.set($any($event.target).value)" />
+          </th>
+        </ng-container>
 
-      <tr *matNoDataRow>
-        <td [attr.colspan]="displayedColumns.length" class="no-data text-caption">
-          No entries found
-        </td>
-      </tr>
-    </table>
+        <ng-container matColumnDef="gender-filter">
+          <th mat-header-cell *matHeaderCellDef>
+            <select class="col-filter col-select"
+              [value]="genderFilter()" (change)="genderFilter.set($any($event.target).value)">
+              <option value="">All</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
+          </th>
+        </ng-container>
+
+        <ng-container matColumnDef="zoneName-filter">
+          <th mat-header-cell *matHeaderCellDef>
+            <input class="col-filter" placeholder="Search zone…"
+              [value]="zoneFilter()" (input)="zoneFilter.set($any($event.target).value)" />
+          </th>
+        </ng-container>
+
+        <ng-container matColumnDef="severity-filter">
+          <th mat-header-cell *matHeaderCellDef>
+            <select class="col-filter col-select"
+              [value]="severityFilter()" (change)="severityFilter.set($any($event.target).value)">
+              <option value="">All</option>
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </th>
+        </ng-container>
+
+        <ng-container matColumnDef="entryLocal-filter">
+          <th mat-header-cell *matHeaderCellDef>
+            <input class="col-filter" placeholder="e.g. 18:00"
+              [value]="entryTimeFilter()" (input)="entryTimeFilter.set($any($event.target).value)" />
+          </th>
+        </ng-container>
+
+        <ng-container matColumnDef="exitLocal-filter">
+          <th mat-header-cell *matHeaderCellDef></th>
+        </ng-container>
+
+        <ng-container matColumnDef="dwellMinutes-filter">
+          <th mat-header-cell *matHeaderCellDef></th>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+        <tr mat-header-row *matHeaderRowDef="filterColumns; sticky: true" class="filter-row"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="entry-row"></tr>
+
+        <tr *matNoDataRow>
+          <td [attr.colspan]="displayedColumns.length" class="no-data text-caption">
+            No entries found
+          </td>
+        </tr>
+      </table>
+    </div>
 
     <mat-paginator
       [length]="totalRecords()"
@@ -66,7 +123,7 @@
 
   <!-- Mobile cards (< 768px) -->
   <div class="mobile-cards hidden-desktop">
-    @for (entry of entries(); track entry.entryUtc) {
+    @for (entry of filteredEntries(); track entry.entryUtc) {
       <div class="entry-card">
         <div class="entry-card-row">
           <strong>{{ entry.personName }}</strong>
