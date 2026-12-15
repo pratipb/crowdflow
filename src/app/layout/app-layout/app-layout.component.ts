@@ -8,7 +8,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { AuthService } from '../../core/services/auth.service';
 import { BellIconComponent } from '../../shared/components/bell-icon/bell-icon.component';
-import { AlertToastContainerComponent } from '../../shared/components/alert-toast/alert-toast-container.component';
+
 import { Router } from '@angular/router';
 
 @Component({
@@ -17,7 +17,7 @@ import { Router } from '@angular/router';
   imports: [
     CommonModule, RouterModule,
     MatSidenavModule, MatIconModule, MatButtonModule,
-    BellIconComponent, AlertToastContainerComponent, MatTooltipModule,
+    BellIconComponent, MatTooltipModule,
   ],
   templateUrl: './app-layout.component.html',
   styleUrls: ['./app-layout.component.scss'],
