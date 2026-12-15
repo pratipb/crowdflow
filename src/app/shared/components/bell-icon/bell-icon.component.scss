@@ -39,19 +39,23 @@
   box-shadow: var(--shadow-card);
   border-radius: var(--radius-btn);
   border: 1px solid var(--border);
-  max-height: 320px;
-  overflow-y: auto;
+  overflow: hidden;
   z-index: 100;
+}
+
+.alert-viewport {
+  height: 280px; // CDK virtual scroll requires explicit height
 }
 
 .alert-row {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 2px;
-  padding: var(--sm) var(--md);
+  height: 56px;
+  padding: 0 var(--md);
   border-bottom: 1px solid var(--border);
-
-  &:last-child { border-bottom: none; }
+  box-sizing: border-box;
 }
 
 .alert-row-top {
@@ -75,10 +79,13 @@
 
 .dropdown-header {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
+  align-items: center;
   padding: var(--xs) var(--md);
   border-bottom: 1px solid var(--border);
 }
+
+.count { color: var(--text-muted); }
 
 .clear-btn {
   background: none;

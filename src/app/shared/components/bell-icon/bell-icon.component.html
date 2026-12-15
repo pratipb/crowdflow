@@ -12,17 +12,19 @@
         <p class="text-caption empty">No alerts</p>
       } @else {
         <div class="dropdown-header">
+          <span class="text-caption count">{{ alertService.history().length }} alerts</span>
           <button class="clear-btn text-caption" (click)="alertService.clearAll()">Clear all</button>
         </div>
-        @for (alert of alertService.history(); track alert.ts) {
-          <div class="alert-row text-caption">
+        <cdk-virtual-scroll-viewport itemSize="56" class="alert-viewport">
+          <div *cdkVirtualFor="let alert of alertService.history(); trackBy: trackByTs"
+               class="alert-row text-caption">
             <div class="alert-row-top">
               <span class="zone">{{ alert.zoneName }} — {{ alert.direction }}</span>
               <span class="severity" [attr.data-level]="alert.severity">{{ alert.severity }}</span>
             </div>
             <span class="alert-time">{{ alert.ts | date:'HH:mm:ss' }}</span>
           </div>
-        }
+        </cdk-virtual-scroll-viewport>
       }
     </div>
   }
