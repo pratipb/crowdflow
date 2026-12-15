@@ -30,6 +30,18 @@
   &.female { background: #FDF2F8; color: var(--gender-female); }
 }
 
+.severity-chip {
+  display: inline-block;
+  padding: 2px var(--sm);
+  border-radius: var(--radius-badge);
+  font-size: 12px;
+  font-weight: 500;
+
+  &[data-level="high"]   { background: #FEE2E2; color: var(--status-alert); }
+  &[data-level="medium"] { background: #FEF9C3; color: #92400E; }
+  &[data-level="low"]    { background: #DCFCE7; color: var(--status-safe);  }
+}
+
 .no-data {
   text-align: center;
   padding: var(--2xl);

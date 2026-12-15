@@ -20,11 +20,11 @@ import { AnalyticsService, EntryRecord } from '../../core/services/analytics.ser
 export class EntriesComponent implements OnInit {
   private analytics = inject(AnalyticsService);
 
-  displayedColumns = ['name', 'gender', 'entryTime', 'exitTime', 'dwellTime'];
-  entries   = signal<EntryRecord[]>([]);
-  total     = signal(0);
-  page      = signal(1);
-  loading   = signal(true);
+  displayedColumns = ['personName', 'gender', 'zoneName', 'severity', 'entryLocal', 'exitLocal', 'dwellMinutes'];
+  entries      = signal<EntryRecord[]>([]);
+  totalRecords = signal(0);
+  page         = signal(1);
+  loading      = signal(true);
 
   private from = () => { const d = new Date(); d.setHours(0,0,0,0); return d.getTime(); };
   private to   = () => { const d = new Date(); d.setHours(23,59,59,999); return d.getTime(); };
@@ -35,8 +35,8 @@ export class EntriesComponent implements OnInit {
     this.loading.set(true);
     this.analytics.getEntries(this.from(), this.to(), this.page()).subscribe({
       next: res => {
-        this.entries.set(res.data);
-        this.total.set(res.total);
+        this.entries.set(res.records);
+        this.totalRecords.set(res.totalRecords);
         this.loading.set(false);
       },
       error: () => this.loading.set(false),
@@ -48,7 +48,8 @@ export class EntriesComponent implements OnInit {
     this.load();
   }
 
-  formatTime(epoch: number): string {
-    return new Date(epoch).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  timeOnly(local: string | null): string {
+    if (!local) return '—';
+    return local.split(' ')[1] ?? local;
   }
 }

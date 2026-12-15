@@ -4,31 +4,44 @@
   <!-- Desktop table (>= 768px) -->
   <div class="table-card hidden-mobile">
     <table mat-table [dataSource]="entries()" class="entries-table">
-      <ng-container matColumnDef="name">
+
+      <ng-container matColumnDef="personName">
         <th mat-header-cell *matHeaderCellDef>Name</th>
-        <td mat-cell *matCellDef="let row">{{ row.name }}</td>
+        <td mat-cell *matCellDef="let row">{{ row.personName }}</td>
       </ng-container>
 
       <ng-container matColumnDef="gender">
         <th mat-header-cell *matHeaderCellDef>Gender</th>
         <td mat-cell *matCellDef="let row">
           <span class="gender-chip" [class.male]="row.gender === 'male'" [class.female]="row.gender === 'female'">
-            {{ row.gender === 'male' ? 'M' : 'F' }} {{ row.gender | titlecase }}
+            {{ row.gender | titlecase }}
           </span>
         </td>
       </ng-container>
 
-      <ng-container matColumnDef="entryTime">
+      <ng-container matColumnDef="zoneName">
+        <th mat-header-cell *matHeaderCellDef>Zone</th>
+        <td mat-cell *matCellDef="let row">{{ row.zoneName }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="severity">
+        <th mat-header-cell *matHeaderCellDef>Severity</th>
+        <td mat-cell *matCellDef="let row">
+          <span class="severity-chip" [attr.data-level]="row.severity">{{ row.severity | titlecase }}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="entryLocal">
         <th mat-header-cell *matHeaderCellDef>Entry Time</th>
-        <td mat-cell *matCellDef="let row">{{ formatTime(row.entryTime) }}</td>
+        <td mat-cell *matCellDef="let row">{{ timeOnly(row.entryLocal) }}</td>
       </ng-container>
 
-      <ng-container matColumnDef="exitTime">
+      <ng-container matColumnDef="exitLocal">
         <th mat-header-cell *matHeaderCellDef>Exit Time</th>
-        <td mat-cell *matCellDef="let row">{{ formatTime(row.exitTime) }}</td>
+        <td mat-cell *matCellDef="let row">{{ timeOnly(row.exitLocal) }}</td>
       </ng-container>
 
-      <ng-container matColumnDef="dwellTime">
+      <ng-container matColumnDef="dwellMinutes">
         <th mat-header-cell *matHeaderCellDef>Dwell Time</th>
         <td mat-cell *matCellDef="let row">{{ row.dwellMinutes | dwellTime }}</td>
       </ng-container>
@@ -44,7 +57,7 @@
     </table>
 
     <mat-paginator
-      [length]="total()"
+      [length]="totalRecords()"
       [pageSize]="20"
       [pageSizeOptions]="[20]"
       (page)="onPage($event)"
@@ -53,23 +66,27 @@
 
   <!-- Mobile cards (< 768px) -->
   <div class="mobile-cards hidden-desktop">
-    @for (entry of entries(); track entry.entryTime) {
+    @for (entry of entries(); track entry.entryUtc) {
       <div class="entry-card">
         <div class="entry-card-row">
-          <strong>{{ entry.name }}</strong>
+          <strong>{{ entry.personName }}</strong>
           <span class="gender-chip" [class.male]="entry.gender === 'male'" [class.female]="entry.gender === 'female'">
-            {{ entry.gender === 'male' ? 'M' : 'F' }} {{ entry.gender | titlecase }}
+            {{ entry.gender | titlecase }}
           </span>
         </div>
         <div class="entry-card-row text-caption">
-          <span>Entry: {{ formatTime(entry.entryTime) }}</span>
-          <span>Exit: {{ formatTime(entry.exitTime) }}</span>
+          <span>{{ entry.zoneName }}</span>
+          <span class="severity-chip" [attr.data-level]="entry.severity">{{ entry.severity | titlecase }}</span>
+        </div>
+        <div class="entry-card-row text-caption">
+          <span>Entry: {{ timeOnly(entry.entryLocal) }}</span>
+          <span>Exit: {{ timeOnly(entry.exitLocal) }}</span>
         </div>
         <div class="text-caption dwell">Dwell: {{ entry.dwellMinutes | dwellTime }}</div>
       </div>
     }
     <mat-paginator
-      [length]="total()"
+      [length]="totalRecords()"
       [pageSize]="20"
       [pageSizeOptions]="[20]"
       (page)="onPage($event)"

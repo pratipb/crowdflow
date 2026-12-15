@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 export interface OccupancyBucket { utc: number; local: string; avg: number; }
@@ -9,13 +9,25 @@ export interface AvgDwellResponse   { avgDwellMinutes: number; }
 export interface DemographicsBucket { utc: number; local: string; male: number; female: number; }
 export interface DemographicsResponse { buckets: DemographicsBucket[]; }
 export interface EntryRecord {
-  name: string;
-  gender: 'male' | 'female';
-  entryTime: number;
-  exitTime:  number;
-  dwellMinutes: number;
+  personId:     string;
+  personName:   string;
+  gender:       'male' | 'female';
+  zoneId:       string;
+  zoneName:     string;
+  severity:     'low' | 'medium' | 'high';
+  entryUtc:     number;
+  entryLocal:   string;
+  exitUtc:      number | null;
+  exitLocal:    string | null;
+  dwellMinutes: number | null;
 }
-export interface EntriesResponse    { data: EntryRecord[]; total: number; }
+export interface EntriesResponse {
+  records:      EntryRecord[];
+  totalRecords: number;
+  totalPages:   number;
+  pageNumber:   number;
+  pageSize:     number;
+}
 
 @Injectable({ providedIn: 'root' })
 export class AnalyticsService {
@@ -44,12 +56,9 @@ export class AnalyticsService {
   }
 
   getEntries(from: number, to: number, page = 1): Observable<EntriesResponse> {
-    const params = new HttpParams()
-      .set('siteId',   this.siteId)
-      .set('fromUtc',  from)
-      .set('toUtc',    to)
-      .set('pageSize', 20)
-      .set('page',     page);
-    return this.http.get<EntriesResponse>(`${this.API}/api/entry-exit`, { params });
+    return this.http.post<EntriesResponse>(
+      `${this.API}/api/analytics/entry-exit`,
+      { ...this.body(from, to), page, pageSize: 20 },
+    );
   }
 }
