@@ -2,6 +2,7 @@ import { Component, inject, OnInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatTableModule } from '@angular/material/table';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import { MatSortModule, Sort } from '@angular/material/sort';
 import { AppLayoutComponent } from '../../layout/app-layout/app-layout.component';
 import { DwellTimePipe } from '../../shared/pipes/dwell-time.pipe';
 import { AnalyticsService, EntryRecord } from '../../core/services/analytics.service';
@@ -11,7 +12,7 @@ import { AnalyticsService, EntryRecord } from '../../core/services/analytics.ser
   standalone: true,
   imports: [
     CommonModule, AppLayoutComponent,
-    MatTableModule, MatPaginatorModule,
+    MatTableModule, MatPaginatorModule, MatSortModule,
     DwellTimePipe,
   ],
   templateUrl: './entries.component.html',
@@ -28,12 +29,16 @@ export class EntriesComponent implements OnInit {
   page         = signal(1);
   loading      = signal(true);
 
-  // Column filters
-  nameFilter     = signal('');
-  genderFilter   = signal('');
-  zoneFilter     = signal('');
-  severityFilter = signal('');
+  // Filters
+  nameFilter      = signal('');
+  genderFilter    = signal('');
+  zoneFilter      = signal('');
+  severityFilter  = signal('');
   entryTimeFilter = signal('');
+
+  // Sort
+  sortCol = signal('');
+  sortDir = signal<'asc' | 'desc'>('asc');
 
   filteredEntries = computed(() => {
     const name     = this.nameFilter().toLowerCase();
@@ -41,14 +46,27 @@ export class EntriesComponent implements OnInit {
     const zone     = this.zoneFilter().toLowerCase();
     const severity = this.severityFilter();
     const entry    = this.entryTimeFilter().toLowerCase();
+    const col      = this.sortCol();
+    const dir      = this.sortDir();
 
-    return this.entries().filter(r =>
+    let data = this.entries().filter(r =>
       (!name     || r.personName.toLowerCase().includes(name)) &&
       (!gender   || r.gender === gender) &&
       (!zone     || r.zoneName.toLowerCase().includes(zone)) &&
       (!severity || r.severity === severity) &&
       (!entry    || (r.entryLocal ?? '').toLowerCase().includes(entry))
     );
+
+    if (col) {
+      data = [...data].sort((a, b) => {
+        const av = (a as any)[col] ?? '';
+        const bv = (b as any)[col] ?? '';
+        const cmp = av < bv ? -1 : av > bv ? 1 : 0;
+        return dir === 'asc' ? cmp : -cmp;
+      });
+    }
+
+    return data;
   });
 
   private from = () => { const d = new Date(); d.setHours(0,0,0,0); return d.getTime(); };
@@ -71,6 +89,11 @@ export class EntriesComponent implements OnInit {
   onPage(e: PageEvent): void {
     this.page.set(e.pageIndex + 1);
     this.load();
+  }
+
+  onSort(sort: Sort): void {
+    this.sortCol.set(sort.active);
+    this.sortDir.set(sort.direction as 'asc' | 'desc' || 'asc');
   }
 
   timeOnly(local: string | null): string {

@@ -6,7 +6,7 @@
 }
 
 .table-scroll {
-  max-height: calc(100vh - 280px);
+  max-height: calc(100vh - 160px); // 64px topbar + 48px page padding + 48px paginator
   overflow: auto;
 }
 
