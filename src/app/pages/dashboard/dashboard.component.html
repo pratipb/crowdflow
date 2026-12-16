@@ -1,6 +1,14 @@
 <app-layout>
   <span slot="title" class="text-heading">Dashboard</span>
 
+  @if (error()) {
+    <div class="error-banner">
+      <mat-icon>error_outline</mat-icon>
+      {{ error() }}
+      <button mat-button (click)="loadAll()">Retry</button>
+    </div>
+  }
+
   <!-- Stat cards row -->
   <div class="stat-cards">
     <app-metric-card

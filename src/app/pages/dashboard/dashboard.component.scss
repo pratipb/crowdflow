@@ -49,4 +49,19 @@
 
 .chart-wrapper { height: 280px; position: relative; }
 
+.error-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--sm);
+  background: #FEE2E2;
+  color: var(--status-alert);
+  border-radius: var(--radius-btn);
+  padding: var(--sm) var(--md);
+  margin-bottom: var(--md);
+  font-size: 14px;
+
+  mat-icon { font-size: 18px; width: 18px; height: 18px; }
+  button { margin-left: auto; color: var(--status-alert); }
+}
+
 

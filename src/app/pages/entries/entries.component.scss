@@ -101,6 +101,19 @@
 
 .dwell { color: var(--text-secondary); }
 
+.error-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--sm);
+  background: #FEE2E2;
+  color: var(--status-alert);
+  padding: var(--sm) var(--md);
+  font-size: 14px;
+
+  mat-icon { font-size: 18px; width: 18px; height: 18px; }
+  button { margin-left: auto; color: var(--status-alert); }
+}
+
 .mobile-loading { display: flex; justify-content: center; padding: var(--2xl); }
 
 .hidden-mobile  { @media (max-width: 767px) { display: none; } }

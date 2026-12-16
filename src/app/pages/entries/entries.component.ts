@@ -8,6 +8,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { AppLayoutComponent } from '../../layout/app-layout/app-layout.component';
 import { DateFilterBarComponent, DateRange } from '../../shared/components/date-filter-bar/date-filter-bar.component';
 import { DwellTimePipe } from '../../shared/pipes/dwell-time.pipe';
@@ -28,6 +29,7 @@ import { AnalyticsService, EntryRecord } from '../../core/services/analytics.ser
 })
 export class EntriesComponent implements OnInit {
   private analytics = inject(AnalyticsService);
+  private snackBar  = inject(MatSnackBar);
 
   displayedColumns = ['personName', 'gender', 'zoneName', 'severity', 'entryLocal', 'exitLocal', 'dwellMinutes'];
   filterColumns    = this.displayedColumns.map((c: string) => c + '-filter');
@@ -36,6 +38,7 @@ export class EntriesComponent implements OnInit {
   totalRecords = signal(0);
   page         = signal(1);
   loading      = signal(true);
+  error        = signal('');
 
   private todayStart = () => { const d = new Date(); d.setHours(0,0,0,0); return d.getTime(); };
   private todayEnd   = () => { const d = new Date(); d.setHours(23,59,59,999); return d.getTime(); };
@@ -85,6 +88,7 @@ export class EntriesComponent implements OnInit {
 
   load(): void {
     this.loading.set(true);
+    this.error.set('');
     const { from, to } = this.dateRange();
     this.analytics.getEntries(from, to, this.page()).subscribe({
       next: res => {
@@ -92,7 +96,13 @@ export class EntriesComponent implements OnInit {
         this.totalRecords.set(res.totalRecords);
         this.loading.set(false);
       },
-      error: () => this.loading.set(false),
+      error: () => {
+        this.loading.set(false);
+        this.error.set('Failed to load entries.');
+        this.snackBar.open('Failed to load entries.', 'Retry', {
+          duration: 6000, panelClass: 'snack-error',
+        }).onAction().subscribe(() => this.load());
+      },
     });
   }
 

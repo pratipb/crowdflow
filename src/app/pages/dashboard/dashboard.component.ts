@@ -4,6 +4,7 @@ import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { BaseChartDirective } from 'ng2-charts';
 import { ChartData, ChartOptions } from 'chart.js';
 import { forkJoin } from 'rxjs';
@@ -28,8 +29,10 @@ export class DashboardComponent implements OnInit {
   private analytics = inject(AnalyticsService);
   private socket    = inject(SocketService);
   private alertSvc  = inject(AlertService);
+  private snackBar  = inject(MatSnackBar);
 
   loading      = signal(true);
+  error        = signal('');
   occupancy    = signal(0);
   footfall     = signal(0);
   avgDwell     = signal(0);
@@ -117,6 +120,7 @@ export class DashboardComponent implements OnInit {
   loadAll(): void {
     const { from, to } = this.dateRange();
     this.loading.set(true);
+    this.error.set('');
     forkJoin({
       occ:   this.analytics.getLiveOccupancy(from, to),
       foot:  this.analytics.getFootfall(from, to),
@@ -143,7 +147,13 @@ export class DashboardComponent implements OnInit {
         }
         this.loading.set(false);
       },
-      error: () => this.loading.set(false),
+      error: () => {
+        this.loading.set(false);
+        this.error.set('Failed to load dashboard data.');
+        this.snackBar.open('Failed to load dashboard data.', 'Retry', {
+          duration: 6000, panelClass: 'snack-error',
+        }).onAction().subscribe(() => this.loadAll());
+      },
     });
   }
 }

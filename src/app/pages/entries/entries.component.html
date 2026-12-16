@@ -12,6 +12,13 @@
     @if (loading()) {
       <mat-progress-bar mode="indeterminate" />
     }
+    @if (error()) {
+      <div class="error-banner">
+        <mat-icon>error_outline</mat-icon>
+        {{ error() }}
+        <button mat-button (click)="load()">Retry</button>
+      </div>
+    }
     <div class="table-scroll">
       <table mat-table matSort [dataSource]="filteredEntries()" class="entries-table" (matSortChange)="onSort($event)">
 

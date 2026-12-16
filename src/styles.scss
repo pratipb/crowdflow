@@ -59,3 +59,7 @@ html, body {
   animation: pulse-dot 2s ease-in-out infinite;
   display: inline-block;
 }
+
+// Snackbar overrides
+.snack-error .mdc-snackbar__surface  { background: #DC2626 !important; }
+.snack-warn  .mdc-snackbar__surface  { background: #D97706 !important; }
