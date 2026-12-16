@@ -6,6 +6,8 @@ import { MatSortModule, Sort } from '@angular/material/sort';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { AppLayoutComponent } from '../../layout/app-layout/app-layout.component';
 import { DateFilterBarComponent, DateRange } from '../../shared/components/date-filter-bar/date-filter-bar.component';
 import { DwellTimePipe } from '../../shared/pipes/dwell-time.pipe';
@@ -18,6 +20,7 @@ import { AnalyticsService, EntryRecord } from '../../core/services/analytics.ser
     CommonModule, AppLayoutComponent, DateFilterBarComponent,
     MatTableModule, MatPaginatorModule, MatSortModule,
     MatIconModule, MatButtonModule, MatTooltipModule,
+    MatProgressBarModule, MatProgressSpinnerModule,
     DwellTimePipe,
   ],
   templateUrl: './entries.component.html',

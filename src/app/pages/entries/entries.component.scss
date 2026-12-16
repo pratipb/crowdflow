@@ -101,5 +101,7 @@
 
 .dwell { color: var(--text-secondary); }
 
+.mobile-loading { display: flex; justify-content: center; padding: var(--2xl); }
+
 .hidden-mobile  { @media (max-width: 767px) { display: none; } }
 .hidden-desktop { @media (min-width: 768px) { display: none; } }

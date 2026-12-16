@@ -9,6 +9,9 @@
       </button>
       <app-date-filter-bar (rangeChange)="onRangeChange($event)" />
     </div>
+    @if (loading()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
     <div class="table-scroll">
       <table mat-table matSort [dataSource]="filteredEntries()" class="entries-table" (matSortChange)="onSort($event)">
 
@@ -129,6 +132,11 @@
 
   <!-- Mobile cards (< 768px) -->
   <div class="mobile-cards hidden-desktop">
+    @if (loading()) {
+      <div class="mobile-loading">
+        <mat-spinner diameter="40" />
+      </div>
+    }
     @for (entry of filteredEntries(); track entry.entryUtc) {
       <div class="entry-card">
         <div class="entry-card-row">
