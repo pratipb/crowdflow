@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed } from '@angular/core';
+import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -19,7 +19,7 @@ import { AuthService } from '../../core/services/auth.service';
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss'],
 })
-export class LoginComponent {
+export class LoginComponent implements OnInit {
   private auth   = inject(AuthService);
   private router = inject(Router);
   private fb     = inject(FormBuilder);
@@ -41,6 +41,10 @@ export class LoginComponent {
     email:    ['', [Validators.required, Validators.email]],
     password: ['', Validators.required],
   });
+
+  ngOnInit(): void {
+    if (this.auth.isAuthenticated()) this.router.navigate(['/dashboard']);
+  }
 
   private generateCaptcha(): void {
     const a = Math.floor(Math.random() * 10) + 1;
