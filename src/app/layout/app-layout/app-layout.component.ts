@@ -5,6 +5,7 @@ import { MatSidenavModule, MatSidenav } from '@angular/material/sidenav';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatMenuModule } from '@angular/material/menu';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { AuthService } from '../../core/services/auth.service';
 import { BellIconComponent } from '../../shared/components/bell-icon/bell-icon.component';
@@ -17,7 +18,7 @@ import { Router } from '@angular/router';
   imports: [
     CommonModule, RouterModule,
     MatSidenavModule, MatIconModule, MatButtonModule,
-    BellIconComponent, MatTooltipModule,
+    BellIconComponent, MatTooltipModule, MatMenuModule,
   ],
   templateUrl: './app-layout.component.html',
   styleUrls: ['./app-layout.component.scss'],

@@ -30,14 +30,17 @@
       <ng-content select="[slot=title]"></ng-content>
       <div class="topbar-right">
         <ng-content select="[slot=actions]"></ng-content>
-        <div class="user-info">
-          <mat-icon class="user-icon">account_circle</mat-icon>
-          <span class="text-caption user-email">{{ userEmail }}</span>
-        </div>
         <app-bell-icon matTooltip="Notifications" />
-        <button mat-icon-button matTooltip="Logout" (click)="logout()" aria-label="Logout">
-          <mat-icon>logout</mat-icon>
+        <button mat-icon-button [matMenuTriggerFor]="userMenu" matTooltip="Account" aria-label="Account">
+          <mat-icon>account_circle</mat-icon>
         </button>
+        <mat-menu #userMenu="matMenu" xPosition="before">
+          <div class="user-menu-email text-caption">{{ userEmail }}</div>
+          <button mat-menu-item (click)="logout()">
+            <mat-icon>logout</mat-icon>
+            Logout
+          </button>
+        </mat-menu>
       </div>
     </header>
 
